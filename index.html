@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MORPH — Art Through Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pixel-theme.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="vignette"></div>
+<div class="grain" id="grain"></div>
+
+<header class="bar ui">
+  <div class="brand">MORPH<span>art through code</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-mode="draw">1 · Draw</button>
+    <button data-mode="animate">2 · Animate</button>
+    <button data-mode="pattern">Explore patterns</button>
+  </nav>
+  <div class="actions">
+    <div class="themes" id="themeList" title="Colour theme"></div>
+    <button class="b gold" id="btnMutate" title="Mutate the current formula (M)">Mutate</button>
+    <button class="b" id="btnShot">Export PNG</button>
+    <button class="b" id="btnFull" title="Fullscreen (F)">Fullscreen</button>
+    <button class="b" id="btnHide" title="Hide the interface (H)">Hide UI</button>
+  </div>
+</header>
+
+<aside class="panel left ui" id="leftPanel">
+  <div class="titlebar"><span>toolbox.exe</span><i></i></div>
+  <div id="patternLists">
+    <h3>Gallery</h3>
+    <div id="presetList"></div>
+  </div>
+  <div id="drawTools" hidden>
+    <h3>Tools</h3>
+    <div class="tools" id="toolList"></div>
+    <h3>Brush size</h3>
+    <div class="seg" id="sizeSeg"></div>
+    <h3>Canvas</h3>
+    <div class="row2"><button class="b" id="btnUndo" title="Ctrl+Z">Undo</button><button class="b" id="btnRedo" title="Ctrl+Y">Redo</button></div>
+    <div class="row2"><button class="b" id="btnMirror" title="Mirror drawing left/right">Mirror: off</button><button class="b" id="btnGrid">Grid: on</button></div>
+    <div class="row2"><button class="b" id="btnClearArt">Clear canvas</button></div>
+    <h3>Templates</h3>
+    <div id="drawList"></div>
+  </div>
+  <div id="morphLists" hidden>
+    <h3>Motions</h3>
+    <div id="motionList"></div>
+  </div>
+</aside>
+
+<aside class="panel right ui" id="rightPanel">
+  <div class="titlebar"><span>properties.exe</span><i></i></div>
+  <div id="colorBox" hidden>
+    <h3>Colour</h3>
+    <div class="swatches" id="swatchList"></div>
+    <label class="custom"><input type="color" id="colorPick" value="#f4a6c1"><span>Custom colour</span><b id="colorHex">#f4a6c1</b></label>
+    <h3>Live preview</h3>
+    <canvas id="preview" width="440" height="300" aria-label="Animated preview of your drawing"></canvas>
+    <div class="empty" style="margin-top:4px">Your drawing with the current motion. Change it in Animate.</div>
+    <h3>Next step</h3>
+    <p class="empty">Happy with your drawing? Bring every pixel to life with mathematics.</p>
+    <button class="b gold wide" id="btnToAnimate">Animate it ▶</button>
+    <div class="empty" id="pixelCount" style="margin-top:8px"></div>
+  </div>
+  <div id="styleBox">
+  <h3>Style</h3>
+  <div class="seg" id="styleSeg"></div>
+  <div id="paletteBox">
+    <h3>Palette</h3>
+    <div class="pal" id="paletteList"></div>
+  </div>
+  <h3>Parameters</h3>
+  <div id="paramList"></div>
+  <h3>Rendering</h3>
+  <div id="renderControls"></div>
+  </div>
+</aside>
+
+<section class="panel bottom ui" id="bottomPanel">
+  <div class="titlebar"><span>editor.exe</span><i></i></div>
+  <div id="patternEditor">
+    <div class="edrow"><label for="formula">f =</label><textarea id="formula" spellcheck="false" autocomplete="off"></textarea></div>
+    <div class="msg ok" id="formulaMsg"></div>
+  </div>
+  <div id="codeEditor" hidden>
+    <details id="codeDetails">
+      <summary>Draw with code instead <span>COLOR · MOVE · PAINT · TURN · FACE · GOTO · BRUSH · CIRCLE · SCATTER · SAVE · RESTORE · REPEAT</span></summary>
+      <textarea id="drawCode" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row2" style="margin-top:6px"><button class="b gold" id="btnRunCode">Run code → canvas</button></div>
+      <div class="msg ok" id="drawMsg" style="margin-left:0"></div>
+    </details>
+  </div>
+  <div id="motionEditor" hidden>
+    <div class="modesw"><button id="mExpr" class="on">&lt;/&gt; Expression mode</button><button id="mFlow">&#9707; Workflow mode</button><span class="modehint">Both modes drive the same animation</span></div>
+    <div id="exprBox">
+    <div class="sub"><span>Motion — every pixel of your drawing moves by</span></div>
+    <div class="edrow"><label for="fdx">dx =</label><input class="code" id="fdx" spellcheck="false" autocomplete="off"></div>
+    <div class="msg ok" id="dxMsg"></div>
+    <div class="edrow"><label for="fdy">dy =</label><input class="code" id="fdy" spellcheck="false" autocomplete="off"></div>
+    <div class="msg ok" id="dyMsg"></div>
+    </div>
+    <div id="flowBox" hidden></div>
+  </div>
+  <div class="transport">
+    <button class="b" id="btnPlay">Pause</button>
+    <button class="b" id="btnReset">Reset time</button>
+    <span id="clock">t = 0.00</span>
+    <span class="keys"><kbd>Space</kbd> play · <kbd>M</kbd> mutate · <kbd>H</kbd> hide UI · <kbd>F</kbd> fullscreen · variables: x y t r a mx my n</span>
+  </div>
+</section>
+
+<button class="b" id="showUi">Show UI (H)</button>
+
+<section id="landing">
+  <div class="hero">
+    <div class="titlebar"><span>morph.exe</span><i></i></div>
+    <div class="kicker">MORPH · a creative coding studio</div>
+    <h1>Every pixel<br>is programmable.</h1>
+    <p>Draw pixel art with real tools, or write it as code. Then bring it to life with mathematics. Watch a still drawing sway, ripple, dissolve and reassemble, driven by formulas you write.</p>
+    <div class="cta">
+      <button class="b gold big" id="ctaStart">Start drawing</button>
+      <button class="b big" id="ctaExplore">Explore patterns</button>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><span>Step one</span><h4>Draw</h4><p>Pencil, fill, line, shapes, mirror and a colour palette, or a tiny drawing language with loops.</p></div>
+    <div class="step"><span>Step two</span><h4>Animate</h4><p>Write <code>dx</code> and <code>dy</code> formulas in x, y and time. Every pixel follows them as a glowing particle.</p></div>
+    <div class="step"><span>Step three</span><h4>Explore</h4><p>Turn pure formulas into full-screen living art: fields, contours and liquid marble.</p></div>
+  </div>
+</section>
+<div id="toast"></div>
+<div id="hint" role="status" hidden><span id="hintText"></span><button id="hintClose" aria-label="Dismiss hint">Got it</button></div>
+
+<script src="js/formula.js"></script>
+<script src="js/palettes.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/drawing-language.js"></script>
+<script src="js/renderers.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/workflow.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
